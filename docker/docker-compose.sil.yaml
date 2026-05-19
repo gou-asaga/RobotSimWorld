@@ -1,0 +1,15 @@
+services:
+  sim:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.sim
+    network_mode: host
+    ipc: host
+    environment:
+      - DISPLAY=${DISPLAY}
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-42}
+    volumes:
+      - ../bags:/workspace/bags
+      - ../reports:/workspace/reports
+    command: bash -lc "source /opt/ros/humble/setup.bash && source install/setup.bash && bash"
+

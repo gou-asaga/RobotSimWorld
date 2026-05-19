@@ -1,0 +1,220 @@
+project:
+  name: edge_autonomy_simulator
+  description: Jetson/ECUに搭載する自律移動システムをSIL/HIL検証するためのエッジベース物理シミュレータ
+  primary_goal: Gazebo上の仮想物理環境で、実機自律移動スタックを変更せずに検証できるようにする
+  license_policy:
+    own_code: Apache-2.0
+    preferred_dependencies:
+      - Apache-2.0
+      - MIT
+      - BSD-3-Clause
+    avoid:
+      - GPL unless explicitly justified
+
+milestones:
+  - id: M0
+    name: repository_and_environment
+    title: リポジトリと開発環境の初期化
+    tasks:
+      - id: M0-T1
+        title: Create ROS 2 workspace skeleton
+        outputs:
+          - ros2_ws/src/robot_description
+          - ros2_ws/src/robot_gazebo
+          - ros2_ws/src/robot_bringup
+          - ros2_ws/src/sim_bridge_config
+          - ros2_ws/src/world_importer
+          - ros2_ws/src/scenario_runner
+          - ros2_ws/src/fault_injector
+          - ros2_ws/src/metrics_logger
+          - ros2_ws/src/safety_monitor
+          - ros2_ws/src/report_generator
+        acceptance:
+          - colcon build が通る
+          - 各packageにpackage.xmlと最小CMakeLists.txtまたはsetup.pyがある
+      - id: M0-T2
+        title: Add Docker environment
+        outputs:
+          - docker/Dockerfile.sim
+          - docker/docker-compose.sil.yaml
+        acceptance:
+          - docker composeでROS 2 shellに入れる
+          - ros2コマンドが使える
+          - Gazeboコマンドが使える
+
+  - id: M1
+    name: gazebo_minimal_robot
+    title: Gazebo上で最小ロボットを動かす
+    tasks:
+      - id: M1-T1
+        title: Implement robot_description
+        outputs:
+          - robot.urdf.xacro
+          - sensors.xacro
+          - inertial.xacro
+        acceptance:
+          - robot_state_publisherが起動する
+          - RViz2でTFが表示される
+      - id: M1-T2
+        title: Implement Gazebo world and spawn launch
+        outputs:
+          - empty.world.sdf
+          - spawn_robot.launch.py
+        acceptance:
+          - Gazeboにロボットがspawnされる
+      - id: M1-T3
+        title: Implement ros_gz_bridge config
+        outputs:
+          - configs/bridge_example.yaml
+        acceptance:
+          - /scan, /imu/data, /odom, /tf, /cmd_vel がbridgeされる
+      - id: M1-T4
+        title: Drive robot with /cmd_vel
+        acceptance:
+          - ros2 topic pub /cmd_vel でGazebo上のロボットが移動する
+
+  - id: M2
+    name: autonomy_mvp
+    title: SLAMとNav2による自律移動MVP
+    tasks:
+      - id: M2-T1
+        title: Add robot_localization
+        acceptance:
+          - /odometry/filtered が出力される
+      - id: M2-T2
+        title: Add slam_toolbox
+        acceptance:
+          - /map が生成される
+          - 地図を保存できる
+      - id: M2-T3
+        title: Add Nav2 bringup
+        acceptance:
+          - RViz2からgoal poseを送るとゴールへ移動する
+      - id: M2-T4
+        title: Add rosbag2 recording
+        acceptance:
+          - /scan, /imu/data, /odom, /tf, /cmd_vel を記録できる
+
+  - id: M3
+    name: world_importer_mvp
+    title: GLB/PLYからGazebo worldを生成する
+    tasks:
+      - id: M3-T1
+        title: Implement mesh loaders
+        scope:
+          - GLB
+          - OBJ
+          - STL
+          - PLY
+        acceptance:
+          - 指定ファイルを読み込み、メッシュ情報を取得できる
+      - id: M3-T2
+        title: Implement coordinate normalization
+        acceptance:
+          - scale, origin, rotationを指定できる
+      - id: M3-T3
+        title: Generate visual and collision meshes
+        acceptance:
+          - visual.glb と collision.stl を別ファイルとして出力できる
+      - id: M3-T4
+        title: Generate SDF model and world
+        acceptance:
+          - model.sdf, model.config, world.sdf が生成される
+          - Gazeboで読み込める
+      - id: M3-T5
+        title: Generate Nav2 occupancy map
+        acceptance:
+          - occupancy.pgm と occupancy.yaml が出力される
+
+  - id: M4
+    name: scenario_and_metrics
+    title: シナリオ自動実行と評価
+    tasks:
+      - id: M4-T1
+        title: Implement scenario_runner
+        acceptance:
+          - YAMLからworld, robot, start, goal, obstaclesを読み込める
+      - id: M4-T2
+        title: Implement metrics_logger
+        metrics:
+          - success_rate
+          - collision_count
+          - path_length
+          - travel_time
+          - min_obstacle_distance
+          - localization_error_rmse
+          - real_time_factor
+          - latency_ms
+        acceptance:
+          - JSON/CSVに評価結果を出力できる
+      - id: M4-T3
+        title: Implement report_generator
+        acceptance:
+          - MarkdownまたはHTMLの実験レポートを出力できる
+
+  - id: M5
+    name: fault_injection
+    title: 異常注入
+    tasks:
+      - id: M5-T1
+        title: Implement sensor dropout and delay
+        acceptance:
+          - LiDAR欠損率と遅延をYAMLで設定できる
+      - id: M5-T2
+        title: Implement IMU bias and odometry slip
+        acceptance:
+          - IMU biasとodom scale errorを設定できる
+      - id: M5-T3
+        title: Implement communication delay
+        acceptance:
+          - 指定トピックの遅延を注入できる
+
+  - id: M6
+    name: hil_mode
+    title: Jetson Orin HIL検証
+    tasks:
+      - id: M6-T1
+        title: Split launch files for simulation host and Jetson
+        outputs:
+          - run_hil_sim_host.launch.py
+          - run_hil_jetson.launch.py
+        acceptance:
+          - Simulation PCでGazebo、Jetsonで自律移動stackを起動できる
+      - id: M6-T2
+        title: Configure DDS/QoS
+        acceptance:
+          - Simulation PCとJetson間で主要トピックが安定通信する
+      - id: M6-T3
+        title: Add Jetson performance monitor
+        acceptance:
+          - CPU/GPU/memory/network usageを記録できる
+
+  - id: M7
+    name: advanced_world_import
+    title: 3D TilesとSuperSplat対応
+    tasks:
+      - id: M7-T1
+        title: Add 3D Tiles adapter
+        acceptance:
+          - tileset.jsonから指定範囲を抽出できる
+      - id: M7-T2
+        title: Add SuperSplat/PLY adapter
+        acceptance:
+          - SuperSplat由来PLYを点群として読み込める
+      - id: M7-T3
+        title: Improve floor/wall/obstacle extraction
+        acceptance:
+          - 床、壁、障害物をprimitive collisionに変換できる
+
+  - id: M8
+    name: marine_extension
+    title: 水上・船舶拡張
+    tasks:
+      - id: M8-T1
+        title: Add simple vessel dynamics
+        acceptance:
+          - 抵抗、風、流れを外力として設定できる
+      - id: M8-T2
+        title: Add GPS/IMU navigation scenario
+        acceptance:
+          - Waypoint followingの基本検証ができる

@@ -1,0 +1,11 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [
+  "ros2_ws/src/world_importer",
+  "ros2_ws/src/scenario_runner",
+  "ros2_ws/src/fault_injector",
+  "ros2_ws/src/metrics_logger",
+  "ros2_ws/src/report_generator",
+  "ros2_ws/src/safety_monitor"
+]
+

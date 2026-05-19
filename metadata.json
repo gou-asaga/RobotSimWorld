@@ -1,0 +1,18 @@
+{
+  "name": "RobotSimWorld",
+  "version": "1.0",
+  "purpose": "RobotSimWorld (RSW): a simulator workspace for edge-based autonomous robot and ECU validation.",
+  "created_files": [
+    "AGENTS.md",
+    "README.md",
+    "docs/SYSTEM_SPEC.md",
+    "docs/ARCHITECTURE.md",
+    "docs/WORLD_IMPORTER_SPEC.md",
+    "tasks/IMPLEMENTATION_PLAN.yaml",
+    "configs/bridge_example.yaml",
+    "configs/scenario_example.yaml",
+    "prompts/CODEX_PROMPTS.md",
+    "repo_scaffold/REPO_STRUCTURE.md"
+  ],
+  "recommended_first_prompt": "prompts/CODEX_PROMPTS.md の初回プロンプトをCodexに入力してください。"
+}

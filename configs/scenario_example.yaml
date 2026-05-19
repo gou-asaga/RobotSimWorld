@@ -1,0 +1,62 @@
+# scenario_example.yaml
+
+scenario_name: office_navigation_static
+description: Gazebo上のオフィス環境で、LiDAR + IMU + Odometryを用いたNav2自律移動を検証する。
+
+world:
+  name: office_world
+  file: worlds/imported/office/world.sdf
+
+robot:
+  name: test_robot
+  model: robot_description
+  initial_pose:
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    yaw: 0.0
+
+goal_pose:
+  x: 8.0
+  y: 3.0
+  yaw: 1.57
+
+obstacles:
+  - id: static_box_001
+    type: box
+    pose:
+      x: 3.0
+      y: 1.0
+      z: 0.5
+      yaw: 0.0
+    size:
+      x: 0.5
+      y: 0.5
+      z: 1.0
+
+faults:
+  lidar:
+    dropout_rate: 0.05
+    delay_ms: 20
+  imu:
+    gyro_bias: 0.001
+    accel_bias: 0.01
+  network:
+    delay_ms: 30
+
+metrics:
+  - success_rate
+  - collision_count
+  - path_length
+  - travel_time
+  - min_obstacle_distance
+  - localization_error_rmse
+  - real_time_factor
+  - latency_ms
+
+acceptance_criteria:
+  success: true
+  collision_count: 0
+  min_obstacle_distance_m: 0.20
+  localization_error_rmse_m: 0.10
+  real_time_factor_min: 0.8
